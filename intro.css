@@ -1,0 +1,32 @@
+#aalo-intro {
+  position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; max-width: none;
+  height: 100%; height: 100dvh; max-height: none; border: 0;
+  background: #f3f1ec; color: #67253b; overflow: hidden;
+}
+#aalo-intro::backdrop { background: #f3f1ec; }
+#aalo-intro[open] { display: grid; place-items: center; }
+#aalo-intro video { display: block; width: 100%; height: 100%; object-fit: contain; }
+#aalo-intro .intro-controls {
+  position: absolute; z-index: 1; bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right)); left: max(24px, env(safe-area-inset-left));
+  display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+}
+#aalo-intro button { font: inherit; font-size: .95rem; padding: .8rem 1.15rem; border-radius: 999px;
+  min-height: 44px; cursor: pointer; border: 1px solid #67253b; color: #67253b; background: #fffdf9; }
+#aalo-intro button[data-intro-skip] { color: #fff; background: #67253b; }
+#aalo-intro button:focus-visible { outline: 3px solid #c78629; outline-offset: 3px; }
+#aalo-intro.intro-fade { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+@media (orientation: portrait) {
+  #aalo-intro video { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+}
+@media (prefers-reduced-motion: reduce) { #aalo-intro { display: none !important; } }
+#aalo-intro button[hidden] { display: none; }
+#aalo-intro.intro-awaiting-play video {
+  width: min(45vw, 320px); height: auto; aspect-ratio: 1;
+  object-fit: contain; align-self: center;
+}
+#aalo-intro.intro-awaiting-play .intro-controls {
+  justify-content: center; bottom: max(12vh, 30px);
+}
+#aalo-intro [data-intro-play] { background: #67253b; color: #fff; }
+#aalo-intro.intro-awaiting-play [data-intro-skip] { background: #fffdf9; color: #67253b; }
