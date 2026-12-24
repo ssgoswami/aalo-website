@@ -21,12 +21,5 @@
 }
 @media (prefers-reduced-motion: reduce) { #aalo-intro { display: none !important; } }
 #aalo-intro button[hidden] { display: none; }
-#aalo-intro.intro-awaiting-play video {
-  width: min(45vw, 320px); height: auto; aspect-ratio: 1;
-  object-fit: contain; align-self: center;
-}
-#aalo-intro.intro-awaiting-play .intro-controls {
-  justify-content: center; bottom: max(12vh, 30px);
-}
-#aalo-intro [data-intro-play] { background: #67253b; color: #fff; }
-#aalo-intro.intro-awaiting-play [data-intro-skip] { background: #fffdf9; color: #67253b; }
+#aalo-intro video { background: #f3f1ec; }
+html:has(#aalo-intro[open]) { overflow: hidden; }

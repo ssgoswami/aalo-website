@@ -4,12 +4,11 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
   if (location.hash) return;
   try {
-    if (sessionStorage.getItem('aalo-logo-intro-v1')) return;
-    sessionStorage.setItem('aalo-logo-intro-v1', 'seen');
+    if (sessionStorage.getItem('aalo-logo-intro-v3')) return;
+    sessionStorage.setItem('aalo-logo-intro-v3', 'seen');
   } catch { return; }
   const vid = box.querySelector('video');
   const skip = box.querySelector('[data-intro-skip]');
-  const play = box.querySelector('[data-intro-play]');
   let finished = false, startTimeout, maxTimeout;
   function dismiss(fade = false) {
     if (finished) return;
@@ -37,38 +36,25 @@
   vid.addEventListener('playing', () => {
     clearTimeout(startTimeout);
     clearTimeout(maxTimeout);
-    play.hidden = true;
-    box.classList.remove('intro-awaiting-play');
     maxTimeout = setTimeout(() => dismiss(), 13000);
   }, { once: true });
-  function blocked() {
-    if (finished) return;
-    clearTimeout(startTimeout);
-    clearTimeout(maxTimeout);
-    box.classList.add('intro-awaiting-play');
-    play.hidden = false;
-    play.focus();
-    // An autoplay-blocked browser must wait for a real tap to start music.
-    // The visitor may choose either the animation or the homepage.
-  }
-  function begin() {
-    if (finished) return;
-    clearTimeout(startTimeout);
-    startTimeout = setTimeout(() => dismiss(), 4500);
-    const promise = vid.play();
-    if (promise && typeof promise.catch === 'function') promise.catch(error => {
-      if (error.name === 'NotAllowedError') blocked();
-      else dismiss();
-    });
-  }
-  play.addEventListener('click', () => {
-    play.hidden = true;
-    begin();
-  });
   vid.muted = false;
   vid.volume = 1;
   try { box.showModal(); } catch { return; }
-  vid.poster = 'logo.png';
   vid.src = 'AALO_Logo_Reveal.mp4';
-  begin();
+  startTimeout = setTimeout(() => dismiss(), 5000);
+  // Attempt audible autoplay first. Never block the animation behind a play
+  // button: if the visitor's browser prohibits audible autoplay, play muted.
+  async function autoplay() {
+    try {
+      await vid.play();
+    } catch (error) {
+      if (finished) return;
+      if (error.name !== 'NotAllowedError') { dismiss(); return; }
+      vid.muted = true;
+      vid.defaultMuted = true;
+      try { await vid.play(); } catch { dismiss(); }
+    }
+  }
+  autoplay();
 })();
